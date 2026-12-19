@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d141b"><title>SNES Manager — Archivo de juegos</title>
+  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SNES Manager"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/playroom-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/vitrina.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#inicio"><span class="brand-mark">▣</span><span>SNES <span class="brand-light">MANAGER</span><small>ARCHIVO PERSONAL</small></span></a>
+      <div class="nav-label">BIBLIOTECA</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="collection"><span class="nav-icon">▦</span> Mi colección <span class="nav-count" id="nav-total">0</span></button>
+        <button class="nav-item" data-view="playing"><span class="nav-icon">◷</span> Jugando ahora <span class="nav-count" id="nav-playing">0</span></button>
+        <button class="nav-item" data-view="duplicates"><span class="nav-icon">⧉</span> Repetidos <span class="nav-count" id="nav-dupes">0</span></button>
+        <button class="nav-item" data-view="suggestions"><span class="nav-icon">✳</span> ¿Qué juego hoy?</button>
+        <button class="nav-item" data-view="showcase"><span class="nav-icon">▥</span> Vitrina</button>
+        <button class="nav-item" data-view="trophies"><span class="nav-icon">🏆</span> Logros <span class="nav-count" id="nav-trophies">0</span></button>
+      </nav>
+      <div class="sidebar-rule"></div>
+      <div class="nav-label">CONSOLA</div>
+      <div class="platform-list" id="platform-list"></div>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span>Biblioteca sincronizada</span><button class="icon-button" id="export-btn" title="Exportar biblioteca">↥</button></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">ARCHIVO <span>/</span> <b id="crumb-title">MI COLECCIÓN</b></div>
+        <div class="top-actions"><span class="sync-label"><i></i> EN ESTE DISPOSITIVO</span><button class="avatar" title="Perfil">M</button></div>
+      </header>
+      <section class="content" id="collection-view">
+        <section class="cabinet-overview" aria-label="Mueble de consolas">
+          <h1 class="cabinet-title">Biblioteca Videojuegos MS</h1>
+          <div id="console-cabinet" aria-live="polite"></div>
+        </section>
+        <div class="library-heading" id="library-heading"><div><div class="eyebrow">EL ARCHIVO</div><h2>Tu biblioteca <span id="result-count">(0)</span></h2></div><button class="primary-button" id="add-open"><span>＋</span> Añadir juego</button></div>
+        <div class="toolbar"><label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="Busca un juego, género, etiqueta o edición…  (atajo: /)"></label><div class="filters"><select id="format-filter"><option value="">Todos los formatos</option><option>Físico</option><option>Digital</option></select><select id="status-filter"><option value="">Todos los estados</option><option>Pendiente</option><option>Jugando</option><option>Terminado</option><option>En pausa</option></select><select id="material-filter"><option value="">Todos los materiales</option><option value="printed">Con piezas impresas</option><option value="scanned">Con escaneos de tu copia</option><option value="pending">Sin materiales todavía</option></select><select id="tag-filter"><option value="">Todas las etiquetas</option></select><select id="sort-filter"><option value="random" selected>Orden aleatorio</option><option value="recent">Añadidos recientemente</option><option value="title">Nombre A–Z</option><option value="rating">Tu mejor nota</option><option value="critics">Mejor crítica</option><option value="played">Más jugados</option><option value="unplayed">Sin tocar primero</option></select></div></div><div class="active-filters hidden" id="active-filters"></div>
+        <div class="game-grid" id="game-grid"></div>
+        <div class="empty-state hidden" id="empty-state"><div class="empty-icon">▧</div><h3>Tu archivo comienza aquí</h3><p>Añade un juego físico o digital para empezar a dar forma a tu biblioteca.</p><button class="primary-button" id="empty-add">＋ Añadir primer juego</button></div>
+      </section>
+      <section class="content hidden" id="suggestion-view">
+        <div class="eyebrow"><span class="eyebrow-line"></span> DEJA QUE EL DESTINO ELIJA</div><h1>¿Qué juego<br><em>hoy?</em></h1><p class="intro">Una pequeña aventura empieza con una elección. Ajusta el filtro y deja que tu colección te sorprenda.</p>
+        <div class="picker-card"><div class="picker-head"><div><span class="stat-label">ARMA TU SESIÓN</span><h2>¿Qué te apetece?</h2></div><span class="picker-symbol">✳</span></div><div class="picker-filters"><label>CONSOLA<select id="pick-platform"><option value="">Cualquiera</option></select></label><label>TIPO DE SUGERENCIA<select id="pick-type"><option value="pending">Pendientes por jugar</option><option value="any">Cualquier juego</option><option value="hidden">Joyas por descubrir</option></select></label></div><button class="primary-button draw-button" id="draw-button">✳ Sorpréndeme</button><div class="pick-result hidden" id="pick-result"></div><p class="picker-note">Las joyas se eligen entre tus juegos pendientes mejor valorados por ti. Añade calificaciones para afinar esta selección.</p></div>
+      <div id="discover-root" class="discover"></div></section>
+      <section class="content hidden" id="duplicate-view"><div class="eyebrow"><span class="eyebrow-line"></span> LIMPIA TU ARCHIVO</div><h1>Juegos<br><em>repetidos.</em></h1><p class="intro">Misma consola y mismo título. Comprueba si son otra edición o una copia que puedes consolidar.</p><div class="duplicate-list" id="duplicate-list"></div><div class="empty-state hidden" id="dupe-empty"><div class="empty-icon">✓</div><h3>Todo en orden</h3><p>Aún no hemos detectado juegos repetidos en tu biblioteca.</p></div></section>
+      <section class="content hidden" id="playing-view">
+        <div class="eyebrow"><span class="eyebrow-line"></span> REGISTRA TU SESIÓN</div><h1>Jugando<br><em>ahora.</em></h1><p class="intro">Elige la consola y la copia del juego. Inicia el cronómetro al empezar y guarda la sesión cuando termines.</p>
+        <div class="playing-layout">
+          <section class="playing-launcher"><div class="picker-head"><div><span class="stat-label">NUEVA SESIÓN</span><h2>¿Qué vas a jugar?</h2></div><span class="picker-symbol">◷</span></div><label class="playing-search-label" for="playing-search">BUSCAR EN TU COLECCIÓN<input id="playing-search" type="search" placeholder="Escribe el nombre del juego…" autocomplete="off"><span id="playing-search-results" class="playing-search-results hidden" role="listbox"></span></label><div class="picker-filters"><label>CONSOLA<select id="playing-platform"><option value="">Selecciona una consola</option></select></label><label>JUEGO<select id="playing-game" disabled><option value="">Primero selecciona la consola</option></select></label></div><button class="primary-button draw-button" id="playing-start" disabled>▶ Iniciar cronómetro</button><p class="picker-note">El tiempo se guardará en la copia seleccionada y se sumará a las horas de ese juego.</p></section>
+          <section class="playing-sessions"><div class="playing-section-head"><div><span class="stat-label">EN CURSO</span><h2>Tus sesiones activas</h2></div><span class="playing-count" id="playing-count">0</span></div><div id="active-play-sessions"></div></section>
+        </div>
+        <div id="playing-extra" class="playing-extra"></div><div class="hidden">
+        </div>
+      </section>
+      <section class="content hidden" id="trophies-view"><div class="eyebrow"><span class="eyebrow-line"></span> TU SALA DE TROFEOS</div><h1>Logros y<br><em>trofeos.</em></h1><p class="intro">Todas tus medallas en un lugar. Elige un juego para ver y marcar sus logros, traerlos de RetroAchievements o crear los tuyos.</p><div id="trophies-root"></div></section>
+      <section class="content hidden" id="showcase-view">
+        <div class="eyebrow"><span class="eyebrow-line"></span> VISTA OPCIONAL</div><h1>Tu<br><em>vitrina.</em></h1><p class="intro">Tu colección física como en la estantería: lomos, cuadrícula o lista. Pulsa una caja para verla en 3D, girarla y grabar una animación.</p>
+        <div class="showcase-toolbar" id="showcase-toolbar"></div>
+        <div id="showcase-body"></div>
+      </section>
+      <footer class="footer"><span>SNES MANAGER <b>●</b> ARCHIVO PERSONAL</span><span>HECHO PARA VOLVER A JUGAR</span></footer>
+    </main>
+  </div>
+  <dialog id="game-dialog"><form id="game-form" method="dialog"><div class="dialog-top"><div><span class="eyebrow">NUEVA ADQUISICIÓN</span><h2>Añadir a tu archivo</h2></div><button type="button" class="close-button" id="close-dialog" aria-label="Cerrar">×</button></div><p class="dialog-copy">Busca la ficha del juego y revisa sus datos antes de añadirlo a tu colección.</p><div class="catalog-search"><div class="catalog-search-row"><input id="catalog-query" type="search" placeholder="Título o título - consola, por ejemplo Halo - Xbox"><button type="button" class="secondary-button" id="catalog-search-button">Buscar IGDB</button></div><span id="catalog-status" class="catalog-status">Se mostrarán portadas, plataformas y datos cuando estén disponibles.</span><label class="catalog-platform-filter-label">FILTRAR RESULTADOS POR CONSOLA<select id="catalog-platform-filter"><option value="">Todas las consolas</option></select></label><div id="catalog-results" class="catalog-results hidden"></div></div><input type="hidden" name="coverUrl"><input type="hidden" name="year"><input type="hidden" name="releaseDate"><input type="hidden" name="developer"><input type="hidden" name="publisher"><input type="hidden" name="catalogId"><input type="hidden" name="catalogTitle"><input type="hidden" name="catalogSource"><input type="hidden" name="summary"><section id="catalog-preview" class="catalog-preview hidden"></section><div id="catalog-platform-options" class="catalog-platform-options hidden"><span>¿EN QUÉ CONSOLAS LO TIENES?</span><div id="catalog-platform-list"></div><small>Cada consola marcada se guardará como una copia de tu colección. Puedes cambiar el formato o añadir la edición después.</small></div><label class="field-label">NOMBRE DEL JUEGO <input name="title" required maxlength="120" placeholder="Ej. The Legend of Zelda: A Link to the Past"></label><div class="form-row"><label class="field-label">CONSOLA<select name="platform" required></select></label><label class="field-label">FORMATO<select name="format"><option>Digital</option><option>Físico</option></select></label></div><div class="form-row"><label class="field-label">MODO DE JUGADORES<select name="playerMode"><option value="">Sin especificar</option><option>Solo</option><option>Cooperativo</option><option>Competitivo</option><option>Cooperativo y competitivo</option></select></label><label class="field-label">JUGADORES SIMULTÁNEOS<input name="maxPlayers" type="number" min="1" max="999" placeholder="Ej. 2"></label></div><p class="player-help">Indica si es para una persona, cooperativo o competitivo y cuántos pueden jugar a la vez.</p><div class="form-row"><label class="field-label">ESTADO<select name="status"><option>Pendiente</option><option>Jugando</option><option>Terminado</option><option>En pausa</option></select></label><label class="field-label">TU NOTA (1–10)<input name="rating" type="number" min="1" max="10" placeholder="Opcional"></label></div><div class="form-row"><label class="field-label">EDICIÓN / REGIÓN<input name="edition" placeholder="Ej. Platinum · NTSC-U"></label><label class="field-label">GÉNERO<input name="genre" placeholder="Ej. RPG, aventura"></label></div><label class="field-label">UBICACIÓN O RUTA <input name="location" placeholder="Ej. Estante A · Disco Carpeta de juegos"></label><label class="field-label">ETIQUETAS (SEPARADAS POR COMAS) <input name="tags" list="tag-suggestions" placeholder="Ej. Por reimprimir, Favoritos"></label><label class="field-label">NOTAS <textarea name="notes" rows="2" placeholder="Estado del cartucho, idioma, etc."></textarea></label><input type="hidden" name="physicalAssets"><section class="physical-assets editor-assets"><div class="physical-assets-head"><div><span class="preview-kicker">PROYECTO DE FISICALIZACIÓN</span><h3>Estado de materiales</h3></div></div><p class="physical-assets-note">Marca cada pieza de esta copia: pendiente, archivo no localizado, guardado, reconstrucción parcial o impreso.</p><div id="physical-assets-fields" class="material-form-grid"></div></section><div id="save-status" class="save-status hidden" role="status"></div><div class="form-foot"><span>Los duplicados se marcan automáticamente.</span><button class="primary-button" type="submit">Guardar juego <span>↗</span></button></div></form></dialog>
+  <dialog id="detail-dialog" class="detail-dialog"><div id="detail-content"></div></dialog>
+  <dialog id="quick-dialog" class="quick-dialog"><div id="quick-content"></div></dialog>
+  <dialog id="studio-dialog" class="studio-dialog">
+    <div class="studio-top"><div><span class="preview-kicker" id="studio-kicker"></span><h2>Diseñar e imprimir · <span id="studio-title"></span></h2></div>
+      <div class="studio-top-actions"><button type="button" class="secondary-button" data-queue-open>Hoja combinada (0)</button><button type="button" class="secondary-button" data-cal-open>Calibrar</button><button type="button" class="secondary-button" data-studio-reset>Restablecer</button><button type="button" class="secondary-button" data-studio-save>Guardar diseño</button><button type="button" class="primary-button" data-studio-print>Imprimir ↗</button><button type="button" class="close-button" data-studio-close aria-label="Cerrar">×</button></div></div>
+    <div id="studio-after-print" class="studio-after-print hidden"><span>¿Salió bien la impresión?</span><button type="button" class="primary-button" data-studio-mark>Marcar piezas como impresas</button></div>
+    <div class="studio-body"><aside id="studio-controls" class="studio-controls"></aside><section class="studio-main"><div id="studio-warnings" class="studio-warnings"></div><div id="studio-preview" class="studio-preview"></div><p class="studio-hint">En el cuadro de impresión elige escala 100 % (o “Tamaño real”) y sin ajustar a la página. La línea discontinua marca el corte final; lo de fuera es sangrado.</p></section></div>
+  </dialog>
+  <dialog id="scan-dialog" class="scan-dialog">
+    <div class="studio-top"><div><span class="preview-kicker">ESCANEO DE TU COPIA</span><h2 id="scan-title"></h2></div><div class="studio-top-actions"><button type="button" class="secondary-button" id="scan-reset">Toda la foto</button><button type="button" class="primary-button" id="scan-save">Guardar escaneo</button><button type="button" class="close-button" data-scan-close aria-label="Cerrar">×</button></div></div>
+    <div class="scan-body"><div><p class="studio-hint">Arrastra los cuatro puntos a las esquinas de la caja. La lupa te ayuda a ajustar con precisión.</p><div id="scan-stage" class="scan-stage"><canvas id="scan-canvas"></canvas></div></div>
+      <div class="scan-side"><label class="studio-check"><input type="checkbox" id="scan-ratio"> <span id="scan-ratio-label"></span></label><span class="stat-label">RESULTADO</span><div id="scan-preview" class="scan-preview"></div></div></div>
+  </dialog>
+  <dialog id="viewer-dialog" class="viewer-dialog">
+    <div class="studio-top"><div><span class="preview-kicker" id="viewer-kicker"></span><h2 id="viewer-title"></h2></div><div class="studio-top-actions"><button type="button" class="secondary-button" data-viewer-details>Ver ficha</button><button type="button" class="primary-button" data-viewer-open>Abrir caja</button><button type="button" class="secondary-button" data-viewer-spin>Girar solo</button><button type="button" class="secondary-button" data-viewer-zoom="-1">−</button><button type="button" class="secondary-button" data-viewer-zoom="1">+</button><button type="button" class="primary-button" data-viewer-record>Grabar animación</button><button type="button" class="close-button" data-viewer-close aria-label="Cerrar">×</button></div></div>
+    <div class="viewer-stage"><canvas id="viewer-canvas"></canvas></div><p class="studio-hint viewer-hint" id="viewer-hint">Arrastra o usa las flechas para girar la caja; espacio la abre. Rueda del ratón o + / − para acercar.</p>
+  </dialog>
+  <div id="print-root"></div><style id="print-page-style"></style>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/console-art.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/studio.js" defer></script>
+  <script src="/coleccion.js" defer></script>
+  <script src="/vitrina.js" defer></script>
+  <script src="/impresion.js" defer></script>
+  <script src="/descubrir.js" defer></script>
+  <script src="/ficha.js" defer></script>
+  <script src="/jugando.js" defer></script>
+  <script src="/repetidos.js" defer></script>
+  <script src="/trofeos.js" defer></script>
+</body>
+</html>
+
+
+

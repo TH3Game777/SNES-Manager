@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "SNES Manager · Archivo de videojuegos",
+  "short_name": "SNES Manager",
+  "description": "Tu biblioteca personal de videojuegos y materiales para fisicalizarlos.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d141b",
+  "theme_color": "#0d141b",
+  "icons": [
+    { "src": "/icons/playroom-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/playroom-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
