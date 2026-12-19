@@ -13,3 +13,7 @@ Desde este directorio, `npm start` o `node App/server.js` inicia el servidor. En
 El arranque normal usa la instalación situada junto a la distribución. Si contiene un catálogo existente, se abre ese catálogo y se genera un respaldo. No arranques una segunda copia sobre los mismos datos.
 
 Para comenzar con datos ficticios, consulta la [guía de instalación](Documentaci%C3%B3n/README.md).
+
+En un dispositivo de confianza puedes [preparar el catálogo para consulta sin conexión](Documentaci%C3%B3n/README.md#consulta-sin-conexión). La app guarda las fichas automáticamente en IndexedDB. Usa **Borrar copia** para desactivar el guardado en ese navegador.
+
+Para el ensayo opcional de navegador ejecuta `node Pruebas/consulta.cjs` con el módulo Playwright disponible y Chromium instalado. Puedes definir `SNES_BROWSER_PATH` con la ruta del ejecutable compatible. Este ensayo usa una colección ficticia y un perfil temporal.

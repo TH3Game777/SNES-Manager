@@ -100,10 +100,7 @@ async function main() {
   const byId = combine(lists);
   const file = path.join(DATA_DIR, 'collection.json');
   const raw = fs.readFileSync(file, 'utf8');
-  const backupDir = path.join(DATA_DIR, 'backups');
-  fs.mkdirSync(backupDir, { recursive: true });
-  const d = new Date(), p = n => String(n).padStart(2, '0');
-  fs.writeFileSync(path.join(backupDir, `collection-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-antes-importar-wii.json`), raw);
+  await require('./respaldos.cjs').saveBackup(path.join(DATA_DIR, 'backups'), raw, 'antes-importar-wii');
   const data = JSON.parse(raw);
   const r = applyToCollection(data, byId, lists.map(l => l.disk));
   const tmp = file + '.tmp';

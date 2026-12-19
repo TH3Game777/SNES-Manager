@@ -445,3 +445,17 @@
 .library-more .secondary-button{min-height:38px;padding:0 16px;border:1px solid #3a6574;border-radius:6px;background:#1a3440;color:#bceef7;font:600 11px var(--font);cursor:pointer}
 .filters select{max-width:190px}
 .qm-layout.qm-single{grid-template-columns:1fr}.qm-layout.qm-single .qm-mini{display:block}
+
+
+/* Estado de la copia de consulta */
+.catalog-local{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.catalog-local [role=status]{flex:1 1 300px;line-height:1.5}
+.catalog-local button{font:inherit;color:var(--green);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 12px;cursor:pointer}
+.catalog-local button:hover{border-color:currentColor}
+.catalog-local [hidden]{display:none}
+[data-catalog=offline] .catalog-local,[data-catalog=invalid] .catalog-local{color:var(--orange)}
+html:not([data-catalog=online]) :is(.sync-label i,.status-dot){background:var(--orange);box-shadow:none}
+[data-locked],.scan-button:has([data-locked]),.catalog-local button:disabled{opacity:.48;cursor:default}
+[data-no-catalog] .main>.content,[data-no-catalog] .platform-list{display:none!important}
+html:not([data-catalog=online]) #detail-content:before{content:"Solo lectura · Se requiere conexión para editar";display:block;color:var(--orange);font-size:13px;padding:16px 48px 0 18px}
+@media(max-width:600px){.catalog-local{gap:6px}.catalog-local button{min-height:40px}.catalog-local [role=status]{flex-basis:100%}}

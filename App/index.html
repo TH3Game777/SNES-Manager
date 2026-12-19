@@ -25,13 +25,18 @@
       <div class="sidebar-rule"></div>
       <div class="nav-label">CONSOLA</div>
       <div class="platform-list" id="platform-list"></div>
-      <div class="sidebar-bottom"><span class="status-dot"></span><span>Biblioteca sincronizada</span><button class="icon-button" id="export-btn" title="Exportar biblioteca">↥</button></div>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span id="library-status">Conectando…</span><button class="icon-button" id="export-btn" title="Exportar biblioteca">↥</button></div>
     </aside>
     <main class="main">
       <header class="topbar">
         <div class="crumb">ARCHIVO <span>/</span> <b id="crumb-title">MI COLECCIÓN</b></div>
-        <div class="top-actions"><span class="sync-label"><i></i> EN ESTE DISPOSITIVO</span><button class="avatar" title="Perfil">M</button></div>
+        <div class="top-actions"><span class="sync-label"><i></i> <span id="connection-label">Conectando…</span></span><button class="avatar" title="Perfil">M</button></div>
       </header>
+      <div class="catalog-local" aria-label="Consulta sin conexión">
+        <span id="catalog-status-local" role="status">Cargando biblioteca…</span>
+        <button type="button" id="catalog-retry" disabled>Reintentar</button>
+        <button type="button" id="catalog-toggle" hidden>Borrar copia</button>
+      </div>
       <section class="content" id="collection-view">
         <section class="cabinet-overview" aria-label="Mueble de consolas">
           <h1 class="cabinet-title">Biblioteca Videojuegos MS</h1>
@@ -86,6 +91,7 @@
   <div id="print-root"></div><style id="print-page-style"></style>
   <div class="toast" id="toast" role="status"></div>
   <script src="/console-art.js" defer></script>
+  <script src="/catalogo-local.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/studio.js" defer></script>
   <script src="/coleccion.js" defer></script>
@@ -98,6 +104,3 @@
   <script src="/trofeos.js" defer></script>
 </body>
 </html>
-
-
-

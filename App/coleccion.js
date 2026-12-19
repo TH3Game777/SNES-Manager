@@ -177,7 +177,7 @@ function renderScanPreview() {
   $('#scan-preview').replaceChildren(c);
 }
 async function uploadBlob(game, blob, kind, side, name) {
-  const r = await fetch(`/api/games/${encodeURIComponent(game.id)}/materials/upload?kind=${kind}&side=${side}&name=${encodeURIComponent(name || side)}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'image/jpeg' }, body: blob });
+  const r = await catalogoLocal.request(`/api/games/${encodeURIComponent(game.id)}/materials/upload?kind=${kind}&side=${side}&name=${encodeURIComponent(name || side)}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'image/jpeg' }, body: blob });
   const data = await r.json(); if (!r.ok) throw new Error(data.error || 'No se pudo guardar la imagen.'); return data;
 }
 async function saveScan() {

@@ -24,15 +24,24 @@ const gameCoverUrl = (g) => g?.auroraAssets?.cover?.url || g?.coverUrl || g?.wii
 const gameThumbnailUrl = (game) => (typeof scanUrl === 'function' && scanUrl(game, 'front')) || game?.auroraAssets?.thumb || game?.auroraAssets?.front?.[0]?.url || gameCoverUrl(game);
 function auroraArtworkPanel(game){const art=game.auroraAssets;if(!art)return '';const cards=[];for(const [key,label] of [['covers','Carátula completa'],['background','Fondo'],['icon','Icono'],['banner','Banner'],['slot','Vista de ranura'],['screenshots','Captura']]){(art[key]||[]).forEach((item,index)=>cards.push(`<a class="aurora-art-card" href="${esc(item.url)}" target="_blank" rel="noopener"><img src="${esc(item.url)}" alt="${esc(label)} de ${esc(game.title)}" loading="lazy"><span><b>${esc(key==='screenshots'?`${label} ${index+1}`:index?`${label} ${index+1}`:label)}</b><small>${item.width} × ${item.height}</small></span></a>`));}if(!cards.length)return '';return `<section class="aurora-artwork"><div class="aurora-artwork-head"><div><span class="preview-kicker">XBOX 360 · TITLE ID ${esc(art.titleId)}</span><h3>Imágenes de Aurora</h3></div><span class="aurora-artwork-count">${cards.length} imágenes</span></div><div class="aurora-art-grid">${cards.join('')}</div></section>`;}
 function physicalAssetsPanel(game){const recorded=readPhysicalAssets(game),assets=physicalAssetsForDisplay(game);const hasAuroraBoxart=game?.platform==='Xbox 360'&&Boolean(game.auroraAssets?.cover?.url||game.auroraAssets?.covers?.length);const entries=physicalParts.map(([key,label])=>{const state=assets[key]||'pending';const fromAurora=hasAuroraBoxart&&auroraBoxParts.includes(key)&&(!recorded[key]||recorded[key]==='pending');const stateLabel=fromAurora?'Archivo Aurora':physicalStates.find(x=>x[0]===state)?.[1]||'Por conseguir';return `<div class="material-row"><span>${esc(label)}</span><b class="material-state state-${esc(state)}">${esc(stateLabel)}</b></div>`;});const printed=Object.values(assets).filter(s=>s==='printed').length;const stored=Object.values(assets).filter(s=>s==='saved'||s==='partial'||s==='printed').length;const total=physicalParts.length;const note=hasAuroraBoxart?'La carátula completa de Aurora incluye portada, lomo y contraportada en un mismo archivo, que también queda registrado como carátula desplegada.':game?.wiiArt?.has?.full?`La carátula completa de GameTDB incluye portada, lomo y contraportada en un mismo archivo, que también queda registrado como carátula desplegada${game.wiiArt.has.disc?'; la imagen del disco también está guardada':''}.`:'Controla por separado lo pendiente, lo que no has podido localizar, los archivos guardados y cada pieza impresa.';return `<section class="physical-assets"><div class="physical-assets-head"><div><span class="preview-kicker">${esc(game.platform)} · ${esc(game.edition||game.region||'Standard')}</span><h3>Materiales y piezas</h3></div><span class="material-count">${stored}/${total} reunidos · ${printed} impresos</span></div><p class="physical-assets-note">${note}</p><div class="material-grid">${entries.join('')}</div><div class="material-buttons"><button type="button" class="secondary-button material-edit" data-copy-edit="${game.id}">Actualizar materiales</button><button type="button" class="primary-button material-edit" data-studio="${game.id}">Diseñar e imprimir ↗</button></div><div class="material-files" data-material-files="${game.id}">Buscando archivos de esta copia…</div></section>`;}
-async function loadMaterialFiles(game){const box=$(`[data-material-files="${CSS.escape(game.id)}"]`);if(!box)return;try{const result=await api(`/api/games/${encodeURIComponent(game.id)}/materials`);if(!result.files.length){const note=game.auroraAssets?.cover?'El boxart de Aurora ya está vinculado arriba. No hay archivos locales adicionales en esta carpeta.':'Sin archivos todavía.';box.innerHTML=`<small>${note} Carpeta esperada: <code>${esc(result.folder)}</code></small>`;return;}box.innerHTML=`<div class="material-file-grid">${result.files.map(file=>file.type==='image'?`<a class="material-file image-file" href="${esc(file.url)}" target="_blank" rel="noopener"><img src="${esc(file.url)}" alt="${esc(file.name)}" loading="lazy"><span>${esc(file.path)}</span></a>`:`<a class="material-file pdf-file" href="${esc(file.url)}" target="_blank" rel="noopener"><b>PDF</b><span>${esc(file.path)}</span></a>`).join('')}</div>`;}catch{box.textContent='No se pudieron leer los archivos de esta copia.';}}
+async function loadMaterialFiles(game){const box=$(`[data-material-files="${CSS.escape(game.id)}"]`);if(!box)return;if(!catalogoLocal.online){box.textContent='Conéctate para consultar los archivos de esta copia.';return;}try{const result=await api(`/api/games/${encodeURIComponent(game.id)}/materials`);if(!result.files.length){const note=game.auroraAssets?.cover?'El boxart de Aurora ya está vinculado arriba. No hay archivos locales adicionales en esta carpeta.':'Sin archivos todavía.';box.innerHTML=`<small>${note} Carpeta esperada: <code>${esc(result.folder)}</code></small>`;return;}box.innerHTML=`<div class="material-file-grid">${result.files.map(file=>file.type==='image'?`<a class="material-file image-file" href="${esc(file.url)}" target="_blank" rel="noopener"><img src="${esc(file.url)}" alt="${esc(file.name)}" loading="lazy"><span>${esc(file.path)}</span></a>`:`<a class="material-file pdf-file" href="${esc(file.url)}" target="_blank" rel="noopener"><b>PDF</b><span>${esc(file.path)}</span></a>`).join('')}</div>`;}catch{box.textContent='No se pudieron leer los archivos de esta copia.';}}
 function renderPhysicalEditor(assets={}){$('#physical-assets-fields').innerHTML=physicalParts.map(([key,label])=>`<label>${esc(label)}<select data-physical-part="${key}">${physicalStates.map(([value,text])=>`<option value="${value}" ${assets[key]===value?'selected':''}>${esc(text)}</option>`).join('')}</select></label>`).join('');}
 function playMinutes(game){const logged=(game.playSessions||[]).reduce((n,s)=>n+(Number(s.minutes)||0),0);return logged+(game.playTimerStartedAt?Math.max(0,Math.floor((Date.now()-new Date(game.playTimerStartedAt).getTime())/60000)):0);}
 function formatPlaytime(minutes){const h=Math.floor(minutes/60),m=minutes%60;return h?`${h} h ${m} min`:`${m} min`;}
 function playtimePanel(game){const sessions=[...(game.playSessions||[])].sort((a,b)=>(b.endedAt||'').localeCompare(a.endedAt||'')).slice(0,5);const total=playMinutes(game);const timer=game.playTimerStartedAt;return `<section class="playtime-panel"><div class="playtime-head"><div><span class="preview-kicker">${esc(game.platform)} · ${esc(game.format)}</span><h3>Tiempo de juego</h3></div><strong>${formatPlaytime(total)}</strong></div>${timer?`<p class="timer-live">Sesión en curso · <span data-play-elapsed="${game.id}" data-start="${esc(timer)}">${formatPlaytime(Math.max(0,Math.floor((Date.now()-new Date(timer).getTime())/60000)))}</span></p>`:''}<div class="playtime-actions">${timer?`<button type="button" class="play-stop" data-play-stop="${game.id}">Terminar sesión</button>`:`<button type="button" class="play-start" data-play-start="${game.id}">Iniciar cronómetro</button>`}<button type="button" class="play-manual" data-play-manual="${game.id}">Añadir tiempo</button></div>${sessions.length?`<div class="playtime-history">${sessions.map(s=>`<div><span>${new Date(s.endedAt||s.startedAt).toLocaleDateString('es-CO',{year:'numeric',month:'short',day:'numeric'})}${s.note?` · ${esc(s.note)}`:''}</span><b>${formatPlaytime(Number(s.minutes)||0)}</b></div>`).join('')}</div>`:'<p class="playtime-empty">Aún no hay sesiones registradas.</p>'}</section>`;}
 
 async function api(url, options={}) {
-  const r = await fetch(url, { headers:{'Content-Type':'application/json'}, ...options });
-  const data = await r.json(); if(!r.ok) throw new Error(data.error || 'No se pudo completar la acción.'); return data;
+  const r = await catalogoLocal.request(url, { headers:{'Content-Type':'application/json'}, ...options });
+  const data = await r.json(); if(!r.ok) throw new Error(data.error || 'No se pudo completar la acción.');
+  // Las consultas que completan una ficha también pueden modificarla en el servidor.
+  if(options.method==='POST' && /\/(enrich|external|achievements\/(import|xbox))$/.test(url) && data?.id){
+    const i=games.findIndex(g=>g.id===data.id);
+    if(i>=0){
+      games[i]={...games[i],...data};
+      await catalogoLocal.remember(games);
+    }
+  }
+  return data;
 }
 function setView(view) {
   if(view==='collection') randomOrder.clear();
@@ -187,7 +196,7 @@ function renderPlayingSearchResults(){
 }
 function renderTagFilter(){const sel=$('#tag-filter');if(!sel)return;const current=sel.value,tags=[...new Set(games.flatMap(g=>g.tags||[]))].sort((a,b)=>a.localeCompare(b,'es'));sel.innerHTML='<option value="">Todas las etiquetas</option>'+tags.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');sel.value=tags.includes(current)?current:'';sel.classList.toggle('hidden',!tags.length);}
 function rerender(){ renderTagFilter(); updateStats(); renderCabinet(); renderGames(); if(activeView==='duplicates')renderDuplicates(); renderPlayingNow(); if(activeView==='showcase'&&typeof renderShowcase==='function')renderShowcase(); }
-async function refresh() { const result=await api('/api/games'); games=result.games; rerender(); }
+async function refresh() { await catalogoLocal.sync(); }
 // Guarda un cambio y actualiza solo esa copia en memoria. Si cambia algo que afecta a los
 // repetidos (título, consola, edición) se recarga la colección completa.
 async function patchGame(id,patch){
@@ -195,7 +204,7 @@ async function patchGame(id,patch){
   const i=games.findIndex(g=>g.id===id),before=games[i];
   const affectsDuplicates=!before||['title','platform','edition'].some(k=>k in patch&&String(patch[k]??'').trim()!==String(before[k]??''));
   if(affectsDuplicates){await refresh();return updated;}
-  games[i]={...updated,auroraAssets:before.auroraAssets};rerender();return games[i];
+  games[i]={...updated,auroraAssets:before.auroraAssets};rerender();await catalogoLocal.remember(games);return games[i];
 }
 async function savePlaytime(game,patch,reopenDetail=true){await patchGame(game.id,patch);if(reopenDetail&&$('#detail-dialog').open){$('#detail-dialog').close();showGameDetails(game.id);}}
 function openDialog(game=null) { const form=$('#game-form');editingGameId=game?.id||null;form.reset();$('#catalog-platform-options').classList.add('hidden');$('#catalog-preview').classList.add('hidden');$('#catalog-results').classList.add('hidden');$('#catalog-query').value='';$('#catalog-platform-filter').value='';$('#catalog-status').textContent='Se mostrarán portadas, plataformas y datos cuando estén disponibles.';$('#save-status').className='save-status hidden';$('#save-status').textContent='';$('#game-dialog h2').textContent=game?'Editar copia':'Añadir a tu archivo';$('#game-dialog .eyebrow').textContent=game?'ACTUALIZAR COLECCIÓN':'NUEVA ADQUISICIÓN';form.querySelector('[type="submit"]').innerHTML=game?'Guardar cambios <span>↗</span>':'Guardar juego <span>↗</span>';if(game){for(const key of ['title','platform','format','playerMode','maxPlayers','status','rating','edition','genre','location','notes','tags','coverUrl','year','releaseDate','developer','publisher','catalogId','catalogTitle','catalogSource','summary'])if(form.elements[key])form.elements[key].value=game[key]??'';if(game.catalogId&&!game.catalogTitle)form.elements.catalogTitle.value=game.title;}const physicalAssets=physicalAssetsForDisplay(game);form.elements.physicalAssets.value=JSON.stringify(physicalAssets);renderPhysicalEditor(physicalAssets);$('#game-dialog').showModal();form.elements.title.focus(); }
@@ -239,10 +248,11 @@ function showGameDetails(id) {
   $('#detail-content .detail-summary').insertAdjacentHTML('beforebegin',physicalAssetsPanel(game));
   $('#detail-content .detail-summary').insertAdjacentHTML('beforebegin',playtimePanel(game));
   loadMaterialFiles(game);
-  if(typeof fichaPanel==='function'){$('#detail-content').insertAdjacentHTML('beforeend',fichaPanel(game));fichaAutoload(game);}
+  if(typeof fichaPanel==='function'){$('#detail-content').insertAdjacentHTML('beforeend',fichaPanel(game));if(catalogoLocal.online)fichaAutoload(game);}
   if(typeof trophiesPanel==='function')$('#detail-content').insertAdjacentHTML('beforeend',trophiesPanel(game));
   if(coverUrl){const img=$('.detail-cover img');img?.addEventListener('error',()=>{img.remove();$('.detail-cover').innerHTML='<span>▧</span>';});}
   const dialog=$('#detail-dialog');
+  dialog.dataset.gameId=id;
   if(!dialog.open) dialog.showModal();
 }
 function drawGame() {
@@ -386,14 +396,25 @@ $('#playing-platform').addEventListener('change',()=>{renderPlayingNow();$('#pla
 $('#playing-game').addEventListener('change',()=>{$('#playing-start').disabled=!$('#playing-game').value;});
 $('#playing-search').addEventListener('input',renderPlayingSearchResults);
 mountPlatforms();
-api('/api/catalog/status').then(s=>{if(!s.igdb)$('#catalog-status').textContent='IGDB todavía no está configurado en el servidor. Puedes completar la ficha manualmente.';}).catch(()=>{});
-refresh().catch(err=>{toast('No se pudo conectar con el archivo local.');console.error(err);});
-
-
-
-
-
-
+function loadCatalogStatus(){
+  api('/api/catalog/status').then(s=>{if(!s.igdb)$('#catalog-status').textContent='IGDB todavía no está configurado en el servidor. Puedes completar la ficha manualmente.';}).catch(()=>{});
+}
+catalogoLocal.start((list,reconnected) => {
+  games=list;
+  rerender();
+  if(activeView==='suggestions'||activeView==='trophies')setView(activeView);
+  if(reconnected){
+    loadCatalogStatus();
+    if(typeof loadSettings==='function')loadSettings();
+  }
+  const detail=$('#detail-dialog');
+  if(detail.open){
+    const id=detail.dataset.gameId;
+    if(games.some(game=>game.id===id))showGameDetails(id);
+    else detail.close();
+  }
+});
+loadCatalogStatus();
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(err=>console.warn('SNES Manager offline shell unavailable:',err)));
 

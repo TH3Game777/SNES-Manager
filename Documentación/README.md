@@ -16,7 +16,21 @@ Copy-Item -LiteralPath '.\Ejemplos\collection.example.json' -Destination (Join-P
 node App/server.js
 ```
 
-Usa el puerto elegido en el navegador. Para terminar, pulsa Ctrl+C y cierra esa ventana de PowerShell. El ejemplo no copia ilustraciones ni cuentas. Cuando faltan imágenes del mueble se muestra el nombre de la consola. La caché de la interfaz no garantiza acceso sin conexión al catálogo.
+Usa el puerto elegido en el navegador. Para terminar, pulsa Ctrl+C y cierra esa ventana de PowerShell. El ejemplo no copia ilustraciones ni cuentas. Cuando faltan imágenes del mueble se muestra el nombre de la consola.
+
+## Consulta sin conexión
+
+Abre la app con el servidor disponible en un navegador de confianza. Para volver a abrirla sin red usa HTTPS con certificado de confianza o la dirección de bucle local en el propio equipo. En el teléfono abre la misma dirección HTTPS también la primera vez. Espera a que aparezca la **fecha de la copia local** y desaparezca el aviso de apertura sin conexión.
+
+La primera lectura válida guarda automáticamente las fichas, incluidas las notas y las ubicaciones, en IndexedDB de ese navegador. La interfaz se guarda por separado. Cada navegador, perfil y dirección tiene su propia copia. **Borrar copia** elimina las fichas locales y desactiva el guardado en ese navegador. Para reactivarlo, usa **Guardar en este dispositivo** con el servidor conectado.
+
+Al perder la conexión puedes consultar fichas, buscar y filtrar en modo de solo lectura. Las imágenes, los escaneos, los manuales y las consultas externas pueden necesitar conexión. La app comprueba el servidor mientras está visible y vuelve a leer la colección al reconectar. También puedes pulsar **Reintentar**. No se encolan ediciones. Si el navegador borra datos, se queda sin espacio o bloquea el almacenamiento, abre de nuevo la app con conexión y comprueba la fecha de la copia.
+
+Para verificarlo, anota el número de copias, cierra la vista, desconecta el dispositivo y abre la misma dirección. Comprueba el total, una búsqueda y las notas de una ficha. Al volver a conectar revisa la fecha y confirma que la edición se habilita.
+
+## Respaldos del servidor
+
+La copia del navegador solo sirve para consulta. El servidor reserva un nombre exclusivo para cada respaldo del catálogo y verifica el contenido antes de borrar o fusionar. La importación de Wii comparte esta protección. Si falla la verificación, la operación se cancela. Se conservan hasta 60 respaldos automáticos reconocidos en ambos formatos de nombre. Para recuperar también imágenes y ajustes, respalda la raíz de datos completa.
 
 ## Rutas y configuración
 

@@ -17,7 +17,6 @@ const ROOT = __dirname;
 const { DATA_DIR, DEFAULT_PORT } = require('./rutas.cjs');
 const DATA_FILE = path.join(DATA_DIR, 'collection.json');
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
-const BACKUP_KEEP = 60;
 const BACKUP_MIN_INTERVAL_MS = 15 * 60 * 1000;
 const CONSOLE_ART_DIR = path.join(DATA_DIR, 'Pngs Consolas');
 const CONSOLE_ART_FILES = new Set(Object.values(CONSOLE_ARTWORK));
@@ -31,10 +30,10 @@ const WII_ART_DIR = path.join(DATA_DIR, 'Imagenes Juegos', 'Wii', '_GameTDB');
 const WII_ART_BASE = process.env.SNES_WII_ART_BASE || 'https://art.gametdb.com/wii';
 const WII_INDEX_TTL_MS = 30_000;
 const PORT = Number(process.env.PORT || DEFAULT_PORT);
-const BUILD = 'snes-manager-v48-2.0-pre.2';
+const BUILD = 'snes-manager-v48-2.0-pre.3';
 const HOST = process.env.HOST || '127.0.0.1';
 const MIME = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.webmanifest':'application/manifest+json; charset=utf-8', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.gif':'image/gif', '.pdf':'application/pdf' };
-const PUBLIC_FILES = new Map([['/', 'index.html'], ['/index.html', 'index.html'], ['/console-art.js', 'console-art.js'], ['/app.js', 'app.js'], ['/studio.js', 'studio.js'], ['/coleccion.js', 'coleccion.js'], ['/vitrina.js', 'vitrina.js'], ['/vitrina.css', 'vitrina.css'], ['/impresion.js', 'impresion.js'], ['/descubrir.js', 'descubrir.js'], ['/ficha.js', 'ficha.js'], ['/jugando.js', 'jugando.js'], ['/repetidos.js', 'repetidos.js'], ['/trofeos.js', 'trofeos.js'],['/studio.css', 'studio.css'],['/styles.css', 'styles.css'], ['/manifest.webmanifest', 'manifest.webmanifest'], ['/service-worker.js', 'service-worker.js'], ['/icons/playroom-192.png', 'icons/playroom-192.png'], ['/icons/playroom-512.png', 'icons/playroom-512.png'], ['/icons/apple-touch-icon.png', 'icons/apple-touch-icon.png']]);
+const PUBLIC_FILES = new Map([['/', 'index.html'], ['/index.html', 'index.html'], ['/console-art.js', 'console-art.js'], ['/catalogo-local.js', 'catalogo-local.js'], ['/app.js', 'app.js'], ['/studio.js', 'studio.js'], ['/coleccion.js', 'coleccion.js'], ['/vitrina.js', 'vitrina.js'], ['/vitrina.css', 'vitrina.css'], ['/impresion.js', 'impresion.js'], ['/descubrir.js', 'descubrir.js'], ['/ficha.js', 'ficha.js'], ['/jugando.js', 'jugando.js'], ['/repetidos.js', 'repetidos.js'], ['/trofeos.js', 'trofeos.js'],['/studio.css', 'studio.css'],['/styles.css', 'styles.css'], ['/manifest.webmanifest', 'manifest.webmanifest'], ['/service-worker.js', 'service-worker.js'], ['/icons/playroom-192.png', 'icons/playroom-192.png'], ['/icons/playroom-512.png', 'icons/playroom-512.png'], ['/icons/apple-touch-icon.png', 'icons/apple-touch-icon.png']]);
 const platforms = Object.keys(CONSOLE_ARTWORK);
 const STATUSES = ['Pendiente','Jugando','Terminado','En pausa'];
 const PART_KEYS = ['front','spine','back','wrap','disc','cartridge','cassette','manual','inserts'];
@@ -240,27 +239,30 @@ function minutesPlayed(g) {
 async function readCollection() {
   try {
     const d = JSON.parse(await fs.readFile(DATA_FILE, 'utf8'));
-    if (!Array.isArray(d.games)) return { games: [] };
+    if (!Array.isArray(d?.games)) throw new HttpError(500, 'Formato de catálogo no válido.');
     for (const game of d.games) if (game.rating === '') game.rating = null;
     return d;
   }
   catch (e) { if (e.code === 'ENOENT') return { games: [] }; throw e; }
 }
 
+const { backupStamp, saveBackup } = require('./respaldos.cjs');
 let lastBackupAt = 0;
-function backupStamp(date = new Date()) {
-  const p = n => String(n).padStart(2, '0');
-  return `${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}${p(date.getSeconds())}`;
-}
-// Copia collection.json a data/backups (como máximo cada 15 min, salvo force) y conserva las 60 más recientes.
 async function backupCollection(reason, force = false) {
   if (!force && Date.now() - lastBackupAt < BACKUP_MIN_INTERVAL_MS) return;
-  try { await fs.access(DATA_FILE); } catch { return; }
-  await fs.mkdir(BACKUP_DIR, { recursive: true });
-  await fs.copyFile(DATA_FILE, path.join(BACKUP_DIR, `collection-${backupStamp()}-${reason}.json`));
+  let raw;
+  try { raw = await fs.readFile(DATA_FILE); }
+  catch (e) {
+    // Solo una instalación aún vacía puede arrancar o crear su primera ficha sin respaldo.
+    if (e.code === 'ENOENT' && (reason==='inicio' || reason==='auto')) return;
+    throw e;
+  }
+  try { await saveBackup(BACKUP_DIR,raw,reason); }
+  catch (err) {
+    console.error('Error de respaldo:',err.message);
+    throw new HttpError(500,'No se pudo verificar el respaldo. Se canceló la operación.');
+  }
   lastBackupAt = Date.now();
-  const files = (await fs.readdir(BACKUP_DIR)).filter(f => /^collection-\d{8}-\d{6}-.+\.json$/.test(f)).sort();
-  for (const old of files.slice(0, Math.max(0, files.length - BACKUP_KEEP))) await fs.unlink(path.join(BACKUP_DIR, old)).catch(() => {});
 }
 
 async function writeCollection(data) {

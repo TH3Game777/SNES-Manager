@@ -1,7 +1,7 @@
 {
   "name": "snes-manager",
   "private": true,
-  "version": "2.0.0-pre.2",
+  "version": "2.0.0-pre.3",
   "type": "commonjs",
   "description": "Catálogo local de videojuegos y estudio de materiales por copia.",
   "engines": { "node": ">=26" },

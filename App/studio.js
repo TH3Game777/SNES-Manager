@@ -434,7 +434,7 @@ $('#studio-controls').addEventListener('change', async e => {
   else if (t.dataset.studioUpload !== undefined && t.files?.[0]) {
     const file = t.files[0];
     try {
-      const r = await fetch(`/api/games/${encodeURIComponent(studio.game.id)}/materials/upload?kind=original&name=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
+      const r = await catalogoLocal.request(`/api/games/${encodeURIComponent(studio.game.id)}/materials/upload?kind=original&name=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
       const data = await r.json(); if (!r.ok) throw new Error(data.error || 'No se pudo subir la imagen.');
       studio.sources.push({ group: 'Tus originales para imprimir', label: data.path, url: data.url });
       toast('Imagen guardada en la carpeta del juego.');

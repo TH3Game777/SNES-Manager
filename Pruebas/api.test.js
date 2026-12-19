@@ -386,3 +386,53 @@ test('material anterior inequívoco sigue visible al renombrar, el ambiguo perma
   await sendScan(b,'front');
   assert.equal((await listFiles(b)).files.length,1);
 });
+
+
+test('dos fusiones rápidas respaldan los dos estados anteriores, también en lote', async () => {
+  const folder = path.join(dir,'backups');
+  const old = new Set(await fs.readdir(folder));
+  const ids = [];
+  for (let i=0;i<4;i++) ids.push((await api('POST','/api/games',{...sampleGame,title:'Serie de muestra'})).body.id);
+  const [into,first,...sources] = ids;
+  const states = [await fs.readFile(path.join(dir,'collection.json'),'utf8')];
+  assert.equal((await api('POST','/api/games/'+first+'/merge',{into})).status,200);
+  states.push(await fs.readFile(path.join(dir,'collection.json'),'utf8'));
+  assert.equal((await api('POST','/api/games/merge-batch',{into,sources})).status,200);
+  const backups = (await fs.readdir(folder)).filter(n=>!old.has(n)&&n.endsWith('-antes-de-fusionar.json'));
+  assert.equal(backups.length,2);
+  const contents = await Promise.all(backups.map(n=>fs.readFile(path.join(folder,n),'utf8')));
+  for (const raw of states) assert.ok(contents.includes(raw));
+});
+
+test('dos borrados consecutivos conservan cada versión completa del catálogo', async () => {
+  const folder = path.join(dir,'backups');
+  const old = new Set(await fs.readdir(folder));
+  const ids = [];
+  for(let i=0;i<2;i++) ids.push((await api('POST','/api/games',{...sampleGame,title:'Borrado '+i})).body.id);
+  const states = [];
+  for (const id of ids) {
+    states.push(await fs.readFile(path.join(dir,'collection.json'),'utf8'));
+    assert.equal((await api('DELETE','/api/games/'+id)).status,200);
+  }
+  const backups = (await fs.readdir(folder)).filter(n=>!old.has(n)&&n.endsWith('-antes-de-borrar.json'));
+  assert.equal(backups.length,2);
+  const contents = await Promise.all(backups.map(n=>fs.readFile(path.join(folder,n),'utf8')));
+  for (const raw of states) assert.ok(contents.includes(raw));
+});
+
+test('si no se puede respaldar, ni el borrado ni la fusión cambian el catálogo', async () => {
+  const folder = path.join(dir,'backups');
+  const create = async () => (await api('POST','/api/games',{...sampleGame,title:'Sin respaldo'})).body.id;
+  const into = await create(), id = await create();
+  const before = await fs.readFile(path.join(dir,'collection.json'),'utf8');
+  await fs.rename(folder,folder+'.apartado');
+  try {
+    await fs.writeFile(folder,'archivo de ensayo',{flag:'wx'});
+    assert.equal((await api('DELETE','/api/games/'+id)).status,500);
+    assert.equal((await api('POST','/api/games/'+id+'/merge',{into})).status,500);
+    assert.equal(await fs.readFile(path.join(dir,'collection.json'),'utf8'),before);
+  } finally {
+    await fs.unlink(folder);
+    await fs.rename(folder+'.apartado',folder);
+  }
+});
